@@ -1,0 +1,26 @@
+# Locus local environment — LocalStack (Kinesis, DynamoDB, S3, SQS).
+# No real AWS credentials; dummy creds are used by clients
+# (aws_access_key_id=test / aws_secret_access_key=test, us-east-1).
+services:
+  localstack:
+    image: localstack/localstack:3
+    container_name: locus-localstack
+    ports:
+      - "4566:4566" # edge endpoint (all services)
+      - "4510-4559:4510-4559" # direct service ports
+    environment:
+      - SERVICES=kinesis,dynamodb,s3,sqs
+      - DEBUG=${DEBUG:-0}
+      - PERSISTENCE=${PERSISTENCE:-1}
+    volumes:
+      - locus-localstack-data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 10s
+
+volumes:
+  locus-localstack-data:

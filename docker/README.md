@@ -1,0 +1,1 @@
+# placeholder for LocalStack assets
